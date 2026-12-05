@@ -70,8 +70,62 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.loadUrl("file:///android_asset/index.html");
+        if (!handleIntent(getIntent())) web.loadUrl("file:///android_asset/index.html");
     }
+
+    @Override
+    protected void onNewIntent(Intent in) {
+        super.onNewIntent(in);
+        setIntent(in);
+        handleIntent(in);
+    }
+
+    /** "Open with Office HUB": copy the file to cache and open it in the matching module. Returns true if a file was opened. */
+    private boolean handleIntent(Intent in) {
+        if (in == null) return false;
+        String a = in.getAction();
+        Uri u = null;
+        if (Intent.ACTION_VIEW.equals(a) || Intent.ACTION_EDIT.equals(a)) u = in.getData();
+        else if (Intent.ACTION_SEND.equals(a)) u = (Uri) in.getParcelableExtra(Intent.EXTRA_STREAM);
+        if (u == null) return false;
+        try {
+            String name = null;
+            if ("content".equals(u.getScheme())) {
+                try (android.database.Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                    if (c != null && c.moveToFirst()) name = c.getString(0);
+                }
+            }
+            if (name == null) name = u.getLastPathSegment() == null ? "file" : u.getLastPathSegment();
+            name = name.replaceAll("[\\\\/:*?\"<>|]", "_");
+            String low = name.toLowerCase(), mime = String.valueOf(getContentResolver().getType(u));
+            if (!low.matches(".*\\.(docx|xlsx|xls|pptx|csv|pdf)$")) { // name has no usable extension: infer from mime type
+                if (mime.contains("wordprocessingml")) name += ".docx";
+                else if (mime.contains("spreadsheetml")) name += ".xlsx";
+                else if (mime.contains("ms-excel")) name += ".xls";
+                else if (mime.contains("presentationml")) name += ".pptx";
+                else if (mime.contains("csv")) name += ".csv";
+                else if (mime.contains("pdf")) name += ".pdf";
+                low = name.toLowerCase();
+            }
+            String page, fn;
+            if (low.endsWith(".docx")) { page = "word.html"; fn = "openDoc"; }
+            else if (low.endsWith(".xlsx") || low.endsWith(".xls") || low.endsWith(".csv")) { page = "sheet.html"; fn = "openFile"; }
+            else if (low.endsWith(".pptx")) { page = "slides.html"; fn = "openPptx"; }
+            else if (low.endsWith(".pdf")) { page = "reader.html"; fn = "openPdf"; }
+            else { toast("Office HUB can't open this file type: " + name); return false; }
+            File[] olds = getCacheDir().listFiles();
+            if (olds != null) for (File old : olds) if (old.getName().startsWith("open_")) old.delete();
+            File f = new File(getCacheDir(), "open_" + System.nanoTime() + "_" + name);
+            try (java.io.InputStream is = getContentResolver().openInputStream(u); FileOutputStream os = new FileOutputStream(f)) {
+                byte[] buf = new byte[65536]; int n;
+                while ((n = is.read(buf)) > 0) os.write(buf, 0, n);
+            }
+            web.loadUrl("file:///android_asset/" + page + "?open=" + Uri.encode("file://" + f.getAbsolutePath()) + "&name=" + Uri.encode(name) + "&fn=" + fn);
+            return true;
+        } catch (Exception e) { toast("Could not open file: " + e.getMessage()); return false; }
+    }
+
+    private void toast(String m) { Toast.makeText(this, m, Toast.LENGTH_LONG).show(); }
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {

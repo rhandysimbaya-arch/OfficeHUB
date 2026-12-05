@@ -12,6 +12,7 @@ window.RB = {
     }
   },
   pickFile(accept, cb, asText){
+    const X = RB.__ext; if (X && !asText && RB.__okExt(accept, X.name)) { RB.__ext = null; cb(X.name, X.buf); return; }
     const i = document.createElement('input'); i.type='file'; if(accept) i.accept = accept;
     i.onchange = ()=>{ const f = i.files[0]; if(!f) return; const fr = new FileReader();
       fr.onload = ()=>cb(f.name, fr.result); asText ? fr.readAsText(f) : fr.readAsArrayBuffer(f); };
@@ -40,3 +41,17 @@ window.RB = {
 };
 
 (function(){const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__discard&&window.__exit&&window.__exit.keys.indexOf(k)>=0)return;return o.apply(this,arguments)}})();
+
+// "Open with Office HUB": MainActivity loads this page as page.html?open=<file url>&name=<n>&fn=<opener>.
+// The file is handed to the page's own opener (openDoc / openFile / openPptx / openPdf) as if the user had picked it.
+RB.__okExt = (accept, name) => { const e = (/\.[^.]+$/.exec(name) || [''])[0].toLowerCase(); return !accept || accept.split(',').some(a => a.trim().toLowerCase() === e); };
+(function () {
+  const q = new URLSearchParams(location.search), url = q.get('open'), name = q.get('name') || 'file', fn = q.get('fn');
+  if (!url || !/^(openDoc|openFile|openPptx|openPdf)$/.test(fn || '')) return;
+  const go = buf => { RB.__ext = { name, buf }; try { window[fn](); } catch (e) { alert('Could not open ' + name + ': ' + e.message); } if (RB.__ext) { RB.__ext = null; alert('This file type is not supported here: ' + name); } };
+  addEventListener('load', () => setTimeout(() => {
+    const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'arraybuffer';
+    x.onload = () => go(x.response); x.onerror = () => alert('Could not read ' + name);
+    x.send();
+  }, 350));
+})();
