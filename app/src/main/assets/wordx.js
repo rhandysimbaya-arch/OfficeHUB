@@ -61,7 +61,7 @@ const wv = id => $(id) ? ($(id).type === 'checkbox' ? $(id).checked : $(id).valu
 .wmenu .wic{width:20px;text-align:center}.wmenu .wk{margin-left:auto;color:#888;font-size:11px;padding-left:18px}.wmenu hr{border:0;border-top:1px solid #e3e3e3;margin:3px 0}.wmenu .whtml{padding:6px 10px}
 .wgal{display:grid;gap:6px}.wgal>div{border:1px solid #ddd;border-radius:3px;padding:6px;cursor:pointer;background:#fff;font-size:12px;text-align:center}.wgal>div:hover{border-color:#2b579a;background:#eef3fb}
 .rib .wdd::after{content:' \\25BE';font-size:9px}
-#body{tab-size:48px}#body .wtab{white-space:pre}
+#body,.hf{tab-size:48px}#body .wtab,.hf .wtab{white-space:pre}.wtab[data-tw]{display:inline-block}
 #body ol ol{list-style-type:lower-alpha}#body ol ol ol{list-style-type:lower-roman}#body ul ul{list-style-type:circle}#body ul ul ul{list-style-type:square}
 #body [data-st=title]{font-size:28pt;font-family:'Calibri Light',Calibri,sans-serif;letter-spacing:-.5px;margin:0 0 4pt;font-weight:400}
 #body [data-st=subtitle]{font-size:14pt;color:#5a5a5a;letter-spacing:.5px;margin:0 0 8pt}
@@ -529,7 +529,7 @@ function wRibbon() {
     + GRP('Comments', BIG('Comment', '&#128172;', 'wCmtNew()', 'New Comment (Ctrl+Alt+M)'))
     + GRP('Header &amp; Footer', COLS(SMD('&#9636; Header', "(b=>wHFMenu(b,'hdr'))"), SMD('&#9636; Footer', "(b=>wHFMenu(b,'ftr'))"), SMD('# Page Number', 'wPgNumMenu')))
     + GRP('Text', BIG('Text Box', '&#9634;', 'wTextBox()') + COLS(SMD('&#9776; Quick Parts', 'wQuickField'), SMD('<span style="color:#2f5496;font-weight:900">A</span> WordArt', 'wWordArt'), SM('A&#8628; Drop Cap', "wDropCap(!blocksInSel()[0]||!blocksInSel()[0].classList.contains('dropcap'))")) + COLS(SM('&#128197; Date &amp; Time', 'wDateTime()')))
-    + GRP('Symbols', COLS(SM('&pi; Equation', 'wEquation()'), SM('&Omega; Symbol', 'insSym()')));
+    + GRP('Symbols', COLS(SM('&pi; Equation', 'wEquation()'), SM('&Omega; Symbol', 'insSym()'), SM('&#9997; Signature Line', 'wSigLine()')));
   T['Design'] = GRP('Document Formatting', BIGD('Themes', 'Aa', 'wThemeMenu') + BIGD('Style Set', '&#9776;', 'wSetMenu') + COLS(SMD('&#127912; Colors', 'wColorsMenu'), SMD('A Fonts', 'wFontsMenu'), SMD('&#8597; Paragraph Spacing', 'wParaSpMenu')) + BIG('Set as Default', '&#10003;', "alert('Current theme saved with this document.');save()"))
     + GRP('Page Background', BIGD('Watermark', '&#128167;', 'wWatermark') + `<label class="big" style="display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;height:66px;padding:0 6px"><i style="font-style:normal;font-size:22px">&#127912;</i>Page Color<input type="color" value="#ffffff" oninput="pageColor(this.value)" style="width:40px;height:16px"></label>` + BIG('Page Borders', '&#9634;', 'wPageBorderDlg()'));
   T['Layout'] = GRP('Page Setup', BIGD('Margins', '&#9707;', 'wMargins') + BIGD('Orientation', '&#9645;', 'wOrientMenu') + BIGD('Size', '&#128196;', 'wSizeMenu') + BIGD('Columns', '&#9707;', 'wColsMenu') + COLS(SMD('&#8615; Breaks', 'wBreaksMenu'), SMD('#&#8801; Line Numbers', 'wLineNums'), SM('a- Hyphenation', 'wHyph()', '', 'wHyBtn')), 'wPageSetupDlg()')
@@ -544,7 +544,7 @@ function wRibbon() {
     + GRP('Write &amp; Insert Fields', COLS(SM('&#9638; Address Block', 'wAddrBlock()'), SM('&#128075; Greeting Line', 'wGreeting()'), SMD('&#171;&#187; Insert Merge Field', 'wMergeField')) + SM('Highlight Merge Fields', "document.body.classList.toggle('mpreview')"))
     + GRP('Preview Results', BIG('Preview Results', '&#128065;', 'wMergePreview(!document.body.classList.contains(\'mpreview\'))') + COLS(SM('&#9664;', 'wMergePreview(true,-1)', 'Previous record') + SM('&#9654;', 'wMergePreview(true,1)', 'Next record') + '<span id="wMrgN" style="font-size:12px;padding:0 4px"></span>'))
     + GRP('Finish', BIG('Finish &amp; Merge', '&#10004;', 'wMergeFinish()'));
-  T['Review'] = GRP('Proofing', BIG('Spelling &amp; Grammar', 'ABC&#10003;', 'spellTog()', 'Spelling (F7)', 'spBtn') + COLS(SM('&#128290; Word Count', 'wWordCount()')))
+  T['Review'] = GRP('Proofing', BIG('Spelling &amp; Grammar', 'ABC&#10003;', 'spellTog()', 'Spelling (F7)', 'spBtn') + COLS(SM('&#128290; Word Count', 'wWordCount()'), SM('&#9855; Check Accessibility', 'wA11y()')))
     + GRP('Speech', BIG('Read Aloud', '&#128264;', 'wReadAloud()', 'Read Aloud (Ctrl+Alt+Space)'))
     + GRP('Comments', BIG('New Comment', '&#128172;', 'wCmtNew()') + COLS(SMD('&#128465; Delete', "(b=>wMenu(b,[{t:'Delete',f:()=>wCmtDel()},{t:'Delete All Comments in Document',f:wCmtDelAll}]))"), SM('&#9664; Previous', 'wCmtNav(-1)'), SM('&#9654; Next', 'wCmtNav(1)')) + BIG('Show Comments', '&#128488;', "wSide(WSIDE==='cmt'?null:'cmt')"))
     + GRP('Tracking', BIG('Track Changes', '&#9998;', 'wTrackToggle()', 'Track Changes (Ctrl+Shift+E)', 'wTrkBtn') + COLS(`<select onchange="wMarkup(this.value)" style="width:120px"><option value="">All Markup</option><option value="simple">Simple Markup</option><option value="none">No Markup</option><option value="orig">Original</option></select>`, SM('&#128100; User name…', 'wAuthor()')))
@@ -690,3 +690,42 @@ $('desk').addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;con
   // buttons must not steal focus from the editor (keeps the selection highlighted)
   document.addEventListener('mousedown', e => { const t = e.target; if (t.closest && t.closest('.rib,.wmenu') && t.closest('button,.gl,.gi') && !t.closest('select,input,textarea')) e.preventDefault(); }, true);
 })();
+
+/* Tab stops: paragraphs carry their stops in a --tabs custom property (e.g. "c312 r624", px). Each tab character becomes a spacer of the right width. */
+function wTabLayout(root) {
+  (root || document).querySelectorAll('.wtab').forEach(t => { t.style.width = ''; t.removeAttribute('data-tw'); });
+  const ps = new Set(); (root || document).querySelectorAll('.wtab').forEach(t => { const p = t.closest('p,li,td,h1,h2,h3,h4'); if (p) ps.add(p); });
+  ps.forEach(p => {
+    const v = p.style.getPropertyValue('--tabs').trim(); if (!v) return;
+    const stops = v.split(/\s+/).map(s => ({ t: s[0], x: +s.slice(1) })), host = p.closest('#hdr,#ftr,#body') || p.parentElement, hr = host.getBoundingClientRect();
+    const k = (hr.width / (host.offsetWidth || 1)) || 1, left = hr.left + (parseFloat(getComputedStyle(host).paddingLeft) || 0) * k;
+    const tabs = [...p.querySelectorAll('.wtab')];
+    tabs.forEach((t, i) => {
+      t.style.width = '0px'; t.dataset.tw = 1;
+      const cur = (t.getBoundingClientRect().left - left) / k, st = stops.find(s => s.x > cur + 1); if (!st) { t.style.width = ''; t.removeAttribute('data-tw'); return; }
+      const r = document.createRange(); r.setStartAfter(t); if (tabs[i + 1]) r.setEndBefore(tabs[i + 1]); else r.setEnd(p, p.childNodes.length);
+      const sw = r.getBoundingClientRect().width / k, w = st.t === 'c' ? st.x - cur - sw / 2 : st.t === 'r' ? st.x - cur - sw : st.x - cur;
+      t.style.width = Math.max(0, Math.floor(w) - 1) + 'px';
+    });
+  });
+}
+function wFldPaint() { const n = ($('stL').textContent).match(/of\s+(\d+)/); ['hdr', 'ftr'].forEach(id => $(id).querySelectorAll('.fld').forEach(f => { if (f.dataset.f === 'PAGE') f.textContent = '1'; else if (f.dataset.f === 'NUMPAGES') f.textContent = n ? n[1] : '1'; })); }
+(function () {
+  const run = () => { try { wFldPaint(); wTabLayout($('hdr')); wTabLayout($('ftr')); wTabLayout(WB()); } catch (e) { } };
+  window.wHFPaint = run; let t = 0; const later = () => { clearTimeout(t); t = setTimeout(run, 120); };
+  ['hdr', 'ftr'].forEach(id => $(id).addEventListener('input', later)); WB().addEventListener('input', later);
+  const lf = window.wLoadFile; window.wLoadFile = async function () { const r = await lf.apply(this, arguments); run(); setTimeout(run, 500); setTimeout(run, 1500); return r; };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run); setTimeout(run, 600);
+})();
+
+function wSigLine() { wSnap(); wHTML('<p>X&nbsp;' + '_'.repeat(34) + '</p><p style="font-size:10pt;margin-top:0">Signature</p>'); wAfter(); }
+function wA11y() {
+  const I = [], B = WB();
+  B.querySelectorAll('img').forEach(e => { const a = (e.alt || '').trim(); if (!a || /\.(png|jpe?g|gif|bmp)$/i.test(a)) I.push(['Picture has no alt text', e]); });
+  B.querySelectorAll('table').forEach(t => { if (t.rows.length > 1 && !t.querySelector('tr[data-hdr]')) I.push(['Table has no header row', t]); });
+  B.querySelectorAll('h1,h2,h3,h4').forEach(h => { if (!h.textContent.trim()) I.push(['Empty heading', h]); });
+  B.querySelectorAll('a').forEach(a => { if (/^https?:/i.test(a.textContent.trim())) I.push(['Link text is a raw address; use descriptive text', a]); });
+  window.__a11y = I.map(x => x[1]);
+  wDlg('Accessibility Checker', I.length ? `<p style="font-size:13px">${I.length} issue(s) found. Tap one to jump to it.</p>` + I.map((x, i) => `<div style="padding:9px 4px;border-bottom:1px solid #eee;cursor:pointer;font-size:13px" onclick="wA11yGo(${i})">&#9888; ${x[0]}</div>`).join('') : '<p>&#10003; No accessibility issues found.</p>', [['Close', () => closeG()]]);
+}
+function wA11yGo(i) { const e = (window.__a11y || [])[i]; closeG(); if (!e || !e.isConnected) return; e.scrollIntoView({ block: 'center' }); if (e.nodeName === 'IMG') wPicSel(e); }

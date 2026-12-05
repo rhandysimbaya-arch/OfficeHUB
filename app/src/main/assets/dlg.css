@@ -32,3 +32,4 @@
  .modal #gR{justify-content:stretch}.modal #gR button{flex:1 1 auto}
 }
 .modal .box>.row,.modal .box>#gR{position:sticky;bottom:-16px;background:#fff;z-index:2;margin-bottom:-4px}
+.hf .fld{background:none!important}body.hfedit .hf .fld{background:#e8eefb!important}

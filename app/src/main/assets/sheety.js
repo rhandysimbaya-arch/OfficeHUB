@@ -318,7 +318,7 @@ function fnFilter() {
     d.innerHTML = grp('Notes', [['New Note', 'noteDlg()', '&#128221;'], ['Delete Note', 'noteDel()', '&#128465;']]) + grp('Links', [['Hyperlink', 'linkDlg()', '&#128279;']]) + grp('Protect', [['Protect Sheet', 'protectDlg()', '&#128274;'], ['Lock Cell', 'lockCells()', '&#128273;']]) + grp('Changes', [['Show Formulas', 'toggleShowF()', '&#402;']]); rib.appendChild(d); }
   const add = (tab, html) => { const t = rib.querySelector(`[data-t="${tab}"]`); if (t) t.insertAdjacentHTML('beforeend', html); };
   add('Data', grp('Sort', [['Sort…', 'sortDlg()', '&#8645;']]));
-  add('Formulas', grp('Defined Names', [['Name Manager', 'nameMgr()', '&#127991;'], ['Define Name', 'nameNew()', '&#10133;'], ['From Selection', 'nameFromSel()', '&#9638;'], ['Use in Formula', 'namePaste()', '&#8618;']]) + grp('Function', [['Insert Function', 'fnPick()', '&#402;']]));
+  add('Formulas', grp('Defined Names', [['Name Manager', 'nameMgr()', '&#127991;'], ['Define Name', 'nameNew()', '&#10133;'], ['From Selection', 'nameFromSel()', '&#9638;'], ['Use in Formula', 'namePaste()', '&#8618;']]));
   add('Insert', grp('Links', [['Hyperlink', 'linkDlg()', '&#128279;'], ['Note', 'noteDlg()', '&#128221;']]));
 })();
 function noteDel() { const k = anchor.r + ',' + anchor.c; if (X().notes) delete X().notes[k]; save(); refresh(); ntUpdate(); }
